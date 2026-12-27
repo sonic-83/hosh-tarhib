@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ترنسفورمرها و مدل‌های زبانی بزرگ</title>
+<meta name="claude:search" content="ارائه دانشجویی ۱۵ اسلایدی درباره ترنسفورمرها و مدل‌های زبانی بزرگ در هوش مصنوعی. اسلایدشوی وب شامل تاریخچه NLP، مکانیزم توجه، Query/Key/Value، Multi-Head Attention، Positional Encoding، معماری Encoder-Decoder، BERT، GPT، قوانین مقیاس‌پذیری، RLHF، کاربردها و چالش‌ها. طراحی تیره با رنگ بنفش و فیروزه‌ای، شبیه ارائه کلاسی یا کنفرانسی.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f5fb;
+    --surface: #ffffff;
+    --text: #181226;
+    --muted: #5b5470;
+    --accent: #6d4ff2;
+    --accent-2: #0fb5ae;
+    --border: #e3e0f0;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c0a16;
+      --surface: #16122a;
+      --text: #f1eefb;
+      --muted: #a79fc4;
+      --accent: #9b82ff;
+      --accent-2: #2fd9cf;
+      --border: #2a2444;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c0a16;
+    --surface: #16122a;
+    --text: #f1eefb;
+    --muted: #a79fc4;
+    --accent: #9b82ff;
+    --accent-2: #2fd9cf;
+    --border: #2a2444;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Vazirmatn', sans-serif;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    background: var(--bg);
+    z-index: 10;
+  }
+  .deck {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 880px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: clamp(28px, 5vw, 64px);
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .slide.active { display: block; }
+  .eyebrow {
+    color: var(--accent-2);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin: 0 0 10px;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 4.2vw, 2.9rem);
+    line-height: 1.25;
+    margin: 0 0 14px;
+    font-weight: 900;
+  }
+  h2 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    margin: 0 0 18px;
+    font-weight: 700;
+  }
+  p { line-height: 1.9; color: var(--muted); font-size: 1.05rem; margin: 0 0 14px; }
+  ul { margin: 0; padding-right: 22px; color: var(--text); }
+  li { line-height: 1.9; margin-bottom: 12px; font-size: 1.02rem; }
+  li b { color: var(--accent); }
+  .title-slide { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .title-slide h1 { font-size: clamp(2.1rem, 6vw, 3.4rem); }
+  .title-slide p { max-width: 520px; }
+  .meta { margin-top: 28px; color: var(--muted); font-size: 0.95rem; border-top: 1px solid var(--border); padding-top: 18px; width: 100%; max-width: 420px; }
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 20px 0 6px;
+  }
+  .node {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex: 1 1 auto;
+    text-align: center;
+    min-width: 120px;
+  }
+  .arrow { color: var(--accent); font-size: 1.3rem; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; }
+  .card b { display: block; color: var(--accent); margin-bottom: 6px; }
+  .timeline { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+  .tl-item { display: flex; gap: 14px; align-items: flex-start; }
+  .tl-year { min-width: 70px; font-weight: 900; color: var(--accent); }
+  .tl-text { color: var(--muted); line-height: 1.8; }
+  .tl-text b { color: var(--text); }
+  @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+
+  .controls {
+    position: fixed;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    z-index: 5;
+  }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; max-width: 220px; justify-content: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); cursor: pointer; }
+  .dot.active { background: var(--accent); width: 18px; border-radius: 5px; transition: width .2s; }
+  .nav-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-btn:focus-visible, .dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .counter { position: fixed; top: calc(16px + env(safe-area-inset-top,0px)); left: 18px; color: var(--muted); font-size: 0.9rem; z-index: 5; }
+  @media (prefers-reduced-motion: reduce) { .dot { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="counter" id="counter">۱ / ۱۵</div>
+
+<div class="deck">
+
+  <section class="slide active title-slide">
+    <p class="eyebrow">ارائه درس هوش مصنوعی</p>
+    <h1>ترنسفورمرها و مدل‌های زبانی بزرگ</h1>
+    <p>چگونه یک مکانیزم ساده به نام «توجه» (Attention)، پردازش زبان طبیعی را متحول کرد و به ظهور مدل‌هایی مثل GPT رسید.</p>
+    <div class="meta">ارائه‌دهنده: امید عسگری &nbsp;·&nbsp;  استاد ترحیب - درس هوش مصنوعی &nbsp;·&nbsp; </div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۲ از ۱۵ — مسئله</p>
+    <h2>چرا به معماری جدید نیاز بود؟</h2>
+    <p>پیش از ترنسفورمرها، مدل‌های RNN و LSTM استاندارد پردازش متن بودند، اما محدودیت‌های جدی داشتند:</p>
+    <ul>
+      <li><b>پردازش ترتیبی:</b> کلمات یکی‌یکی پردازش می‌شدند، بدون موازی‌سازی روی GPU.</li>
+      <li><b>فراموشی وابستگی‌های دور:</b> ارتباط بین کلمات ابتدا و انتهای جمله‌های بلند به‌سختی حفظ می‌شد.</li>
+      <li><b>کندی آموزش:</b> روی داده‌های بزرگ، آموزش این مدل‌ها زمان‌بر بود.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۳ از ۱۵ — تاریخچه</p>
+    <h2>مسیر تا رسیدن به ترنسفورمر</h2>
+    <div class="timeline">
+      <div class="tl-item"><div class="tl-year">دهه ۹۰</div><div class="tl-text">مدل‌های <b>n-gram</b> آماری؛ بدون درک معنایی عمیق.</div></div>
+      <div class="tl-item"><div class="tl-year">۲۰۱۴</div><div class="tl-text"><b>RNN/LSTM</b> برای ترجمه ماشینی رایج می‌شوند.</div></div>
+      <div class="tl-item"><div class="tl-year">۲۰۱۷</div><div class="tl-text">مقاله <b>"Attention Is All You Need"</b> معماری Transformer را معرفی می‌کند.</div></div>
+      <div class="tl-item"><div class="tl-year">۲۰۱۸ به بعد</div><div class="tl-text">انفجار مدل‌های بزرگ: <b>BERT، GPT، و نسل‌های بعدی</b>.</div></div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۴ از ۱۵ — ایده اصلی</p>
+    <h2>مکانیزم Self-Attention</h2>
+    <p>ایده مرکزی ترنسفورمر این است: هر کلمه مستقیماً به همه کلمات دیگر جمله «نگاه» می‌کند و بر اساس ارتباط معنایی، به هرکدام وزن می‌دهد.</p>
+    <p>برای مثال در جمله «گربه روی حصیر نشست چون خسته بود»، مدل باید بفهمد «خسته» به «گربه» برمی‌گردد، نه به «حصیر».</p>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۵ از ۱۵ — جزئیات</p>
+    <h2>بردارهای Query ،Key و Value</h2>
+    <div class="flow">
+      <div class="node">Query</div><span class="arrow">←</span>
+      <div class="node">Key</div><span class="arrow">←</span>
+      <div class="node">Value</div>
+    </div>
+    <p>هر کلمه سه بردار دارد: <b style="color:var(--text)">Query</b> (چه چیزی می‌خواهم؟)، <b style="color:var(--text)">Key</b> (من چه چیزی ارائه می‌دهم؟) و <b style="color:var(--text)">Value</b> (محتوای واقعی). ضرب داخلی Query و Key میزان شباهت را می‌سنجد و وزن توجه را می‌سازد.</p>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۶ از ۱۵ — تعمیم ایده</p>
+    <h2>Multi-Head Attention</h2>
+    <p>به‌جای یک‌بار محاسبه توجه، مدل این کار را چندین بار و به‌طور موازی با پارامترهای متفاوت انجام می‌دهد («سرهای» مختلف توجه).</p>
+    <ul>
+      <li>هر سر می‌تواند روی نوع رابطه متفاوتی تمرکز کند (مثلاً یکی روی ساختار دستوری، دیگری روی معنا).</li>
+      <li>خروجی همه سرها در پایان با هم ترکیب می‌شود.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۷ از ۱۵ — چالش فنی</p>
+    <h2>Positional Encoding</h2>
+    <p>چون Self-Attention به‌صورت موازی کار می‌کند، ترتیب کلمات را به‌خودی‌خود نمی‌فهمد. برای جبران این موضوع، اطلاعات موقعیت هر کلمه (اول، دوم، سوم...) به‌صورت یک الگوی عددی به بردار آن کلمه اضافه می‌شود.</p>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۸ از ۱۵ — معماری</p>
+    <h2>ساختار کلی Transformer</h2>
+    <div class="flow">
+      <div class="node">ورودی متن</div><span class="arrow">→</span>
+      <div class="node">Encoder</div><span class="arrow">→</span>
+      <div class="node">Decoder</div><span class="arrow">→</span>
+      <div class="node">خروجی متن</div>
+    </div>
+    <p>هر بلوک Encoder/Decoder از لایه‌های Self-Attention و شبکه‌های عصبی پیش‌خور تشکیل شده و چون پردازش موازی است، آموزش روی داده‌های عظیم به‌شدت سریع‌تر می‌شود.</p>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۹ از ۱۵ — خانواده مدل‌ها</p>
+    <h2>BERT: درک متن</h2>
+    <p>BERT فقط از بخش Encoder استفاده می‌کند و برای <b style="color:var(--text)">فهمیدن</b> متن طراحی شده، نه تولید آن. با دیدن متن از هر دو جهت (قبل و بعد از هر کلمه)، در وظایفی مثل جست‌وجو، طبقه‌بندی متن و پاسخ به پرسش عملکرد قوی دارد.</p>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۱۰ از ۱۵ — خانواده مدل‌ها</p>
+    <h2>GPT: تولید متن</h2>
+    <p>GPT فقط از بخش Decoder استفاده می‌کند و یک کلمه را بر اساس کلمات قبلی پیش‌بینی می‌کند، دوباره و دوباره، تا متنی کامل بسازد. همین اصل ساده، پایه چت‌بات‌های امروزی است.</p>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۱۱ از ۱۵ — مقیاس‌پذیری</p>
+    <h2>قانون مقیاس‌پذیری (Scaling Laws)</h2>
+    <div class="cards">
+      <div class="card"><b>داده بیشتر</b>مدل الگوهای زبانی متنوع‌تری می‌بیند.</div>
+      <div class="card"><b>پارامتر بیشتر</b>ظرفیت مدل برای یادگیری روابط پیچیده بالا می‌رود.</div>
+      <div class="card"><b>محاسبات بیشتر</b>امکان آموزش مدل‌های بزرگ‌تر روی داده‌های بزرگ‌تر.</div>
+      <div class="card"><b>رفتارهای نوظهور</b>در مقیاس بسیار بزرگ، توانایی‌های غیرمنتظره ظاهر می‌شوند.</div>
+    </div>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۱۲ از ۱۵ — تنظیم دقیق</p>
+    <h2>از مدل خام تا دستیار مفید</h2>
+    <p>یک مدل زبانی خام فقط «ادامه متن» را پیش‌بینی می‌کند. برای تبدیل آن به دستیاری مثل ChatGPT یا Claude، مراحل دیگری لازم است:</p>
+    <ul>
+      <li><b>Fine-tuning:</b> آموزش بیشتر روی مثال‌های مکالمه‌ای و دستوری.</li>
+      <li><b>RLHF:</b> یادگیری تقویتی از بازخورد انسانی، برای هم‌راستاکردن پاسخ‌ها با ترجیحات انسان.</li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۱۳ از ۱۵ — کاربردها</p>
+    <h2>این فناوری امروز کجاست؟</h2>
+    <ul>
+      <li><b>چت‌بات‌ها و دستیارهای هوشمند:</b> مانند ChatGPT و Claude.</li>
+      <li><b>ترجمه ماشینی:</b> ترجمه با کیفیت نزدیک به انسان.</li>
+      <li><b>تولید و اصلاح کد:</b> ابزارهایی مثل Claude Code و GitHub Copilot.</li>
+      <li><b>خلاصه‌سازی و جست‌وجوی هوشمند اسناد.</b></li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۱۴ از ۱۵ — چالش‌ها</p>
+    <h2>محدودیت‌ها و مسیر آینده</h2>
+    <ul>
+      <li><b>هزینه محاسباتی بالا:</b> آموزش مدل‌های بزرگ به منابع عظیم نیاز دارد.</li>
+      <li><b>توهم (Hallucination):</b> تولید اطلاعات نادرست با لحنی قاطع.</li>
+      <li><b>سوگیری داده‌ای:</b> بازتاب تعصبات موجود در داده‌های آموزشی.</li>
+      <li><b>مصرف انرژی و اثرات زیست‌محیطی.</b></li>
+    </ul>
+  </section>
+
+  <section class="slide">
+    <p class="eyebrow">۱۵ از ۱۵ — جمع‌بندی</p>
+    <h2>نکته پایانی</h2>
+    <p>مکانیزم Attention با حذف پردازش ترتیبی، درِ مقیاس‌پذیری را باز کرد؛ همین مقیاس‌پذیری، مسیر مستقیم به مدل‌های زبانی بزرگ امروزی را ساخت.</p>
+    <p>سؤالات شما؟</p>
+  </section>
+
+</div>
+
+<div class="controls">
+  <button class="nav-btn" id="prevBtn" aria-label="اسلاید قبلی">›</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="nextBtn" aria-label="اسلاید بعدی">‹</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsWrap = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const faNum = n => n.toString().replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  let i = 0;
+
+  slides.forEach((_, idx) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (idx === 0 ? ' active' : '');
+    d.tabIndex = 0;
+    d.setAttribute('role', 'button');
+    d.setAttribute('aria-label', 'رفتن به اسلاید ' + faNum(idx + 1));
+    d.addEventListener('click', () => go(idx));
+    d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') go(idx); });
+    dotsWrap.appendChild(d);
+  });
+  const dots = dotsWrap.querySelectorAll('.dot');
+
+  function go(n) {
+    slides[i].classList.remove('active');
+    dots[i].classList.remove('active');
+    i = (n + slides.length) % slides.length;
+    slides[i].classList.add('active');
+    dots[i].classList.add('active');
+    counter.textContent = faNum(i + 1) + ' / ' + faNum(slides.length);
+  }
+  document.getElementById('nextBtn').addEventListener('click', () => go(i + 1));
+  document.getElementById('prevBtn').addEventListener('click', () => go(i - 1));
+  window.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') go(i + 1);
+    if (e.key === 'ArrowRight') go(i - 1);
+  });
+</script>
+</body>
+</html>
